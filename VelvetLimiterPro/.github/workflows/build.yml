@@ -1,0 +1,28 @@
+name: Build VelvetLimiter Pro (VST3)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Sin -G ni versión fija de Visual Studio: CMake detecta la que trae el runner
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Build (Release)
+        run: cmake --build build --config Release --parallel
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: VelvetLimiterPro-VST3-Windows
+          path: build/VelvetLimiterPro_artefacts/Release/VST3/
+          if-no-files-found: error
